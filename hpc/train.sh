@@ -19,5 +19,4 @@ set -eu
 cd "$(dirname "$0")/.."
 source hpc/env.sh   # uv on the PATH, caches off the home quota
 
-# Your training command, e.g.:
-# uv run python train.py
+uv run python train.py --model gru --name gru_h256 --epochs 30
