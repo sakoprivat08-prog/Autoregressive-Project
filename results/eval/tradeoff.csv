@@ -1,0 +1,18 @@
+method,setting,strength,membership,mean_plddt
+classifier guidance,lam0,0.0,0.328125,81.79777154326439
+classifier guidance,lam0.5,0.5,0.5234375,81.60145579278469
+classifier guidance,lam1,1.0,0.703125,81.06556631624699
+classifier guidance,lam2,2.0,0.88671875,82.11192767322063
+classifier guidance,lam5,5.0,0.984375,87.9611494243145
+classifier guidance,lam7,7.0,0.9921875,87.83027347177267
+classifier guidance,lam10,10.0,0.9921875,87.98928800970316
+classifier guidance,lam20,20.0,1.0,83.70430152118206
+classifier guidance,lam50,50.0,0.99609375,54.79411695152521
+classifier-free guidance,w-1,-1.0,0.32421875,76.42919927835464
+classifier-free guidance,w0,0.0,0.9375,85.16057899594307
+classifier-free guidance,w0.5,0.5,0.98046875,88.5937049984932
+classifier-free guidance,w1,1.0,0.96484375,88.79291072487831
+classifier-free guidance,w2,2.0,0.98828125,89.0919078886509
+classifier-free guidance,w5,5.0,0.9375,86.06552650034428
+classifier-free guidance,w10,10.0,0.91015625,76.52693529427052
+classifier-free guidance,w20,20.0,0.87109375,61.115562960505486

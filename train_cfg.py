@@ -1,10 +1,6 @@
-"""Train the label-conditioned GRU with label dropout (Phase 3).
+"""Train the label-conditioned GRU with label dropout.
 
     uv run python train_cfg.py --epochs 30
-
-Vocabulary is extended past the 23 generative tokens: 23-25 are the family labels, 26 is <NULL>.
-The label sits right after <BOS>, so one network learns both p(x|y) and p(x) and no architecture
-change is needed. Writes runs/cfg/.
 """
 
 import argparse
@@ -27,7 +23,6 @@ CFG_VOCAB = NULL + 1
 
 
 def conditioned_batch(x, x_shifted, family, p_drop):
-    """[<BOS>, label, residues..., <EOS>] and its targets; the label is never itself predicted."""
     label = LABEL0 + family
     if p_drop:
         drop = torch.rand(len(x), device=x.device) < p_drop

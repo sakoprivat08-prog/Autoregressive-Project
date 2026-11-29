@@ -1,8 +1,6 @@
-"""Train the family classifier on the frozen GRU's hidden states (Phase 2).
+"""Train the family classifier on the frozen GRU's hidden states.
 
     uv run python train_classifier.py --epochs 5
-
-Writes runs/classifier/head.pt and results/figures/predictor_accuracy.png.
 """
 
 import argparse
@@ -10,6 +8,7 @@ from pathlib import Path
 
 import matplotlib
 import numpy as np
+import pandas as pd
 import torch
 import torch.nn.functional as F
 from torch.utils.data import DataLoader
@@ -26,11 +25,6 @@ PAD = 0
 
 
 def position_weights(mask, lengths):
-    """Per-position loss weight, same shape as `mask` (B, T) float.
-
-    Uniform: every prefix counts once, matching the prefix distribution the data actually has.
-    `lengths` is unused here; it is the hook for a length- or position-dependent scheme.
-    """
     return mask.float()
 
 
@@ -61,7 +55,6 @@ def run_epoch(gru, head, loader, device, optimizer=None):
 
 @torch.no_grad()
 def accuracy_curve(gru, head, data, device, bins=10):
-    """Accuracy per fraction-of-sequence-seen bin, plus accuracy on the full clean sequence."""
     head.eval()
     hits, counts = np.zeros(bins), np.zeros(bins)
     clean_hits = clean_total = 0
@@ -132,8 +125,14 @@ def main():
     out = ROOT / "results/figures/predictor_accuracy.png"
     out.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out, dpi=200)
+
+    table = ROOT / "results/eval/predictor_accuracy.csv"
+    table.parent.mkdir(parents=True, exist_ok=True)
+    pd.DataFrame({"fraction_seen": np.append(centres, np.nan),
+                  "accuracy": np.append(curve, clean),
+                  "kind": ["partial"] * args.bins + ["clean"]}).to_csv(table, index=False)
     print(f"clean {clean:.3f}; partial by decile {np.round(curve, 3).tolist()}")
-    print(f"wrote {out.relative_to(ROOT)}")
+    print(f"wrote {out.relative_to(ROOT)} and {table.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

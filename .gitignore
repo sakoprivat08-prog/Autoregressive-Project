@@ -217,16 +217,21 @@ __marimo__/
 # Streamlit
 .streamlit/secrets.toml
 
-# Evaluation outputs are ignored, with one exception: the sample CSVs in results/sequences/.
-# mock_data.csv ships with the repository so that the evaluation pipeline can be run the moment
-# the environment works, and your own sample sets are a few hundred kilobytes of text each, so
-# committing them is how they travel to the cluster - see "On the cluster" in README.md. The
-# structures and tables under results/eval/ stay out. An excluded directory is never looked
-# inside, so each level has to be re-included before the files can be.
+# Sequences, tables and figures are committed; the folded PDBs (~345 MB) are not.
 results/*
 !results/sequences/
 results/sequences/*
 !results/sequences/*.csv
+!results/figures/
+!results/eval/
+results/eval/*
+!results/eval/*/
+results/eval/*/*
+!results/eval/*.csv
+!results/eval/*/summary.csv
+!results/eval/*/eval.csv
+!results/eval/comparison/settings.json
+!results/eval/comparison/comparison.png
 
 # Job logs, but hpc/logs/ itself is kept: LSF opens a job's .out/.err before the script runs, so a
 # missing directory fails the job rather than being created by it, and it has to survive a clone.
@@ -238,8 +243,14 @@ hpc/logs/*
 # HF/uv caches created by hpc/env.sh on the cluster
 .cache/
 
-# Training output; keep frozen split manifests in version control.
+# Loss histories, training logs and checkpoints are committed (~5 MB).
 runs/
+!runs/
+runs/*
+!runs/*/
+!runs/*.log
+runs/*/*
+!runs/*/history.csv
 tests/
 .DS_Store
 
@@ -251,3 +262,8 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 *.pt
+!runs/*/model.pt
+!runs/classifier/head.pt
+
+# Archives of the folding results, already extracted into results/eval/.
+*.tar.gz

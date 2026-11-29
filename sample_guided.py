@@ -1,10 +1,7 @@
-"""Guided sampling from the GRU: classifier guidance (Phase 2) and CFG (Phase 3).
+"""Guided sampling from the GRU: classifier guidance and classifier-free guidance.
 
     uv run python sample_guided.py --method classifier --family HU --strengths 0 0.5 1 2 5
     uv run python sample_guided.py --method cfg        --family HU --strengths 0 0.5 1 2 5
-
-Both go through protgen.sampling.sample, so only the `score` closure differs. Writes
-results/sequences/gru_cg.csv or gru_cfg.csv, one `setting` per guidance strength.
 """
 
 import argparse
@@ -20,11 +17,10 @@ from protgen.sampling import EOS, decode, sample, save_samples
 from train_cfg import CFG_VOCAB, LABEL0, NULL
 
 ROOT = Path(__file__).resolve().parent
-CANDIDATES = torch.arange(EOS, 23)  # <EOS> and the 20 residues: every legal continuation
+CANDIDATES = torch.arange(EOS, 23)
 
 
 def classifier_score(gru, head, family, lam, device):
-    """`score` for protgen.sampling.sample: base logits + lam * log p(family | x<=i, candidate)."""
     cands = CANDIDATES.to(device)
     k = len(cands)
 
@@ -41,11 +37,6 @@ def classifier_score(gru, head, family, lam, device):
 
 
 def cfg_score(model, family, w, device):
-    """`score` for the CFG model: (1+w) * log p(x|y) - w * log p(x|<NULL>).
-
-    The label is fed as a token after <BOS> on the first step, so the shared sampler needs no
-    knowledge of it. Ids 23-26 are the labels and <NULL>: legal inputs, never legal outputs.
-    """
     label = torch.full((1,), LABEL0 + family, device=device)
     null = torch.full((1,), NULL, device=device)
 
@@ -69,7 +60,6 @@ def cfg_score(model, family, w, device):
 
 @torch.no_grad()
 def family_agreement(gru, head, sequences, family, device):
-    """Fraction of sequences the classifier assigns to `family`, read at the last residue."""
     from protgen.data import AA
 
     vocab = {residue: i + EOS + 1 for i, residue in enumerate(AA)}

@@ -2,9 +2,6 @@
 
     uv run python train.py --model gru --name gru_h256 --epochs 20
     uv run python train.py --model mlp --name mlp_h256 --context-size 3
-
-Writes runs/<name>/ (checkpoint + loss history, gitignored) and results/sequences/<name>.csv
-(the samples, ready for eval/eval.py). The test split is never touched here.
 """
 
 import argparse
@@ -33,7 +30,6 @@ def build_model(args, vocab_size):
 
 
 def run_epoch(model, loader, device, optimizer=None):
-    """One pass over `loader`; trains when an optimizer is given. Returns loss per residue."""
     training = optimizer is not None
     model.train(training)
     loss_sum, token_count = 0.0, 0
@@ -46,9 +42,8 @@ def run_epoch(model, loader, device, optimizer=None):
             if training:
                 optimizer.zero_grad()
                 loss.backward()
-                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)  # RNNs can blow up
+                torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
                 optimizer.step()
-            # Weight by real tokens, so the smaller last batch does not count extra.
             n = int((target != IGNORE_INDEX).sum())
             loss_sum += loss.item() * n
             token_count += n
@@ -57,18 +52,12 @@ def run_epoch(model, loader, device, optimizer=None):
 
 @torch.no_grad()
 def generate(model, num_sequences, device, max_length=127, temperature=1.0):
-    """Sample token by token. Returns (batch, steps) token ids, <PAD> after each <EOS>.
-
-    The whole prefix is fed back every step, so any model works unchanged (MLP, RNN,
-    transformer). O(length^2) work, fine for length <= 128; switch to
-    ProteinGRU.step() (carries the hidden state) if sampling ever gets slow.
-    """
     model.eval()
     seq = torch.full((num_sequences, 1), BOS, dtype=torch.long, device=device)
     done = torch.zeros(num_sequences, dtype=torch.bool, device=device)
-    for _ in range(max_length + 1):  # up to 127 residues, then a final <EOS>
+    for _ in range(max_length + 1):
         logits = model(seq)[:, -1] / temperature
-        logits[:, [PAD, BOS]] = float("-inf")  # never legal continuations
+        logits[:, [PAD, BOS]] = float("-inf")
         next_token = torch.multinomial(torch.softmax(logits, dim=-1), 1).squeeze(1)
         next_token[done] = PAD
         done |= next_token == EOS
@@ -85,13 +74,13 @@ def main():
     parser.add_argument("--name", required=True, help="run name: runs/<name>/, results/sequences/<name>.csv")
     parser.add_argument("--embedding-dim", type=int, default=32)
     parser.add_argument("--hidden-dim", type=int, default=256)
-    parser.add_argument("--num-layers", type=int, default=1, help="GRU layers (1 = notebook model)")
+    parser.add_argument("--num-layers", type=int, default=1, help="GRU layers")
     parser.add_argument("--dropout", type=float, default=0.1, help="GRU dropout")
     parser.add_argument("--context-size", type=int, default=3, help="MLP context window")
     parser.add_argument("--epochs", type=int, default=20)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--lr", type=float, default=1e-3)
-    parser.add_argument("--num-samples", type=int, default=256, help="match the controls")
+    parser.add_argument("--num-samples", type=int, default=256)
     parser.add_argument("--temperature", type=float, default=1.0)
     parser.add_argument("--seed", type=int, default=42)
     args = parser.parse_args()

@@ -1,0 +1,32 @@
+230,523 parameters on cpu, p_drop 0.15
+epoch   1  train 2.7042  val cond 2.3931 (ppl 10.95)  uncond 2.4072 (ppl 11.10)  (48s)  <- best
+epoch   2  train 2.1204  val cond 1.8611 (ppl 6.43)  uncond 1.8907 (ppl 6.62)  (54s)  <- best
+epoch   3  train 1.7403  val cond 1.6984 (ppl 5.47)  uncond 1.7280 (ppl 5.63)  (142s)  <- best
+epoch   4  train 1.5988  val cond 1.6322 (ppl 5.11)  uncond 1.6614 (ppl 5.27)  (53s)  <- best
+epoch   5  train 1.5237  val cond 1.5911 (ppl 4.91)  uncond 1.6212 (ppl 5.06)  (63s)  <- best
+epoch   6  train 1.4687  val cond 1.5725 (ppl 4.82)  uncond 1.6028 (ppl 4.97)  (79s)  <- best
+epoch   7  train 1.4306  val cond 1.5513 (ppl 4.72)  uncond 1.5795 (ppl 4.85)  (85s)  <- best
+epoch   8  train 1.4008  val cond 1.5382 (ppl 4.66)  uncond 1.5664 (ppl 4.79)  (88s)  <- best
+epoch   9  train 1.3746  val cond 1.5204 (ppl 4.57)  uncond 1.5491 (ppl 4.71)  (59s)  <- best
+epoch  10  train 1.3534  val cond 1.5111 (ppl 4.53)  uncond 1.5398 (ppl 4.66)  (72s)  <- best
+epoch  11  train 1.3335  val cond 1.5021 (ppl 4.49)  uncond 1.5296 (ppl 4.62)  (48s)  <- best
+epoch  12  train 1.3193  val cond 1.4985 (ppl 4.48)  uncond 1.5317 (ppl 4.63)  (44s)  <- best
+epoch  13  train 1.3028  val cond 1.4862 (ppl 4.42)  uncond 1.5151 (ppl 4.55)  (67s)  <- best
+epoch  14  train 1.2904  val cond 1.4844 (ppl 4.41)  uncond 1.5126 (ppl 4.54)  (83s)  <- best
+epoch  15  train 1.2809  val cond 1.4928 (ppl 4.45)  uncond 1.5253 (ppl 4.60)  (42s)
+epoch  16  train 1.2710  val cond 1.4743 (ppl 4.37)  uncond 1.5001 (ppl 4.48)  (46s)  <- best
+epoch  17  train 1.2570  val cond 1.4745 (ppl 4.37)  uncond 1.5026 (ppl 4.49)  (48s)
+epoch  18  train 1.2487  val cond 1.4737 (ppl 4.37)  uncond 1.5000 (ppl 4.48)  (73s)  <- best
+epoch  19  train 1.2482  val cond 1.4757 (ppl 4.37)  uncond 1.5011 (ppl 4.49)  (112s)
+epoch  20  train 1.2335  val cond 1.4726 (ppl 4.36)  uncond 1.5080 (ppl 4.52)  (78s)  <- best
+epoch  21  train 1.2301  val cond 1.4651 (ppl 4.33)  uncond 1.4915 (ppl 4.44)  (81s)  <- best
+epoch  22  train 1.2217  val cond 1.4646 (ppl 4.33)  uncond 1.4925 (ppl 4.45)  (85s)  <- best
+epoch  23  train 1.2211  val cond 1.4713 (ppl 4.36)  uncond 1.5010 (ppl 4.49)  (117s)
+epoch  24  train 1.2135  val cond 1.4680 (ppl 4.34)  uncond 1.4935 (ppl 4.45)  (70s)
+epoch  25  train 1.2033  val cond 1.4634 (ppl 4.32)  uncond 1.4932 (ppl 4.45)  (45s)  <- best
+epoch  26  train 1.1987  val cond 1.4672 (ppl 4.34)  uncond 1.4934 (ppl 4.45)  (68s)
+epoch  27  train 1.1939  val cond 1.4629 (ppl 4.32)  uncond 1.4898 (ppl 4.44)  (84s)  <- best
+epoch  28  train 1.1879  val cond 1.4664 (ppl 4.33)  uncond 1.4951 (ppl 4.46)  (125s)
+epoch  29  train 1.1834  val cond 1.4755 (ppl 4.37)  uncond 1.5054 (ppl 4.51)  (137s)
+epoch  30  train 1.1856  val cond 1.4744 (ppl 4.37)  uncond 1.5016 (ppl 4.49)  (51s)
+best conditional val ppl 4.32

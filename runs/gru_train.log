@@ -1,0 +1,32 @@
+gru on cpu, 229,367 parameters
+epoch   1  train 2.6436  val 2.2863  ppl 9.84  (80s)  <- best
+epoch   2  train 2.0160  val 1.8145  ppl 6.14  (54s)  <- best
+epoch   3  train 1.7075  val 1.6926  ppl 5.43  (53s)  <- best
+epoch   4  train 1.5886  val 1.6203  ppl 5.05  (52s)  <- best
+epoch   5  train 1.5219  val 1.5877  ppl 4.89  (99s)  <- best
+epoch   6  train 1.4688  val 1.5729  ppl 4.82  (102s)  <- best
+epoch   7  train 1.4319  val 1.5514  ppl 4.72  (99778s)  <- best
+epoch   8  train 1.4028  val 1.5337  ppl 4.64  (68s)  <- best
+epoch   9  train 1.3745  val 1.5254  ppl 4.60  (40s)  <- best
+epoch  10  train 1.3534  val 1.5263  ppl 4.60  (45s)
+epoch  11  train 1.3349  val 1.5110  ppl 4.53  (66s)  <- best
+epoch  12  train 1.3193  val 1.5044  ppl 4.50  (157s)  <- best
+epoch  13  train 1.3036  val 1.4981  ppl 4.47  (128s)  <- best
+epoch  14  train 1.2920  val 1.5008  ppl 4.49  (50s)
+epoch  15  train 1.2791  val 1.4919  ppl 4.45  (45s)  <- best
+epoch  16  train 1.2686  val 1.4821  ppl 4.40  (65s)  <- best
+epoch  17  train 1.2618  val 1.4868  ppl 4.42  (116s)
+epoch  18  train 1.2488  val 1.4807  ppl 4.40  (74s)  <- best
+epoch  19  train 1.2411  val 1.4835  ppl 4.41  (77s)
+epoch  20  train 1.2336  val 1.4778  ppl 4.38  (64s)  <- best
+epoch  21  train 1.2284  val 1.4841  ppl 4.41  (83s)
+epoch  22  train 1.2211  val 1.4756  ppl 4.37  (150s)  <- best
+epoch  23  train 1.2141  val 1.4832  ppl 4.41  (166s)
+epoch  24  train 1.2120  val 1.4966  ppl 4.47  (60s)
+epoch  25  train 1.2108  val 1.4798  ppl 4.39  (57s)
+epoch  26  train 1.1982  val 1.4732  ppl 4.36  (54s)  <- best
+epoch  27  train 1.1921  val 1.4756  ppl 4.37  (55s)
+epoch  28  train 1.1896  val 1.4816  ppl 4.40  (52s)
+epoch  29  train 1.1866  val 1.4728  ppl 4.36  (51s)  <- best
+epoch  30  train 1.1827  val 1.4754  ppl 4.37  (52s)
+best val ppl 4.36; wrote 256 samples to results\sequences\gru.csv (length median 92, 99% within 68-127)
