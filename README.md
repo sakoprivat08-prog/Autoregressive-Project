@@ -11,8 +11,8 @@ The repository mainly provides:
 - **an evaluation pipeline** (`eval/`, `src/protgen/metrics/`), so "the samples look like
   proteins" becomes a number you can put in a table.
 
-**Remaining**: the models, the training loop and the sampling code. `src/protgen/models/`
-and `config/` are empty placeholders to be written.
+On top of that we added the models, the training and sampling scripts, the classifier guidance of
+phase 2 and the classifier-free guidance of phase 3. See [What we built](#what-we-built).
 
 ## Get the code
 
@@ -134,16 +134,52 @@ Y_fam = train_data.labels          # (16020,) long
 `train_data.fam_to_idx` is that mapping. `notebooks/introduction.ipynb` runs through all of the
 above in a few cells.
 
-## What you build
+## What we built
 
-| Where | What goes there |
+| Where | What it is |
 |---|---|
-| `src/protgen/models/` | the architectures. `mlp.py` is an empty placeholder; add the recurrent and transformer models beside it. Anything you import as `protgen.models...` is picked up without reinstalling, because the package is installed in editable mode. |
-| `config/` | run configuration, if you want it. [Hydra](https://hydra.cc) is already a dependency, so `config/default.yaml` can grow into a config group tree; the file is empty, and nothing reads it yet. |
-| the project root | your `train.py` / `generate.py`, or notebooks, whichever you prefer. |
-| `hpc/train.sh` | the queue, walltime and memory for the training job, and the command that runs it. Fill in the command at the bottom. |
+| `src/protgen/models/mlp.py` | `ProteinMLP`: the fixed-context MLP of phase 1, on the 3 previous tokens. |
+| `src/protgen/models/rnn.py` | `ProteinGRU` (1 layer, 229k parameters) - the phase-1 recurrent model, reused in phases 2 and 3. `ProteinRNN` is a 2-layer LSTM, 830k parameters, kept as an architecture ablation. |
+| `src/protgen/models/classifier.py` | `FamilyHead`: the linear family classifier of phase 2, on the frozen GRU's hidden states. |
+| `src/protgen/sampling.py` | the one sampler every method shares; a method supplies only a `score` function. |
+| `train.py` | trains one model, keeps the best-validation checkpoint and samples from it. `--model mlp\|gru\|lstm`. |
+| `train_classifier.py` | trains `FamilyHead` on partial prefixes over the frozen GRU (phase 2). |
+| `train_cfg.py` | trains the label-conditioned GRU with label dropout (phase 3). |
+| `sample_guided.py` | guided sampling: `--method classifier` sweeps lambda, `--method cfg` sweeps w. |
+| `eval/tradeoff.py` | family membership against pLDDT as guidance gets stronger. |
+| `config/` | unused. [Hydra](https://hydra.cc) is a dependency and `config/default.yaml` is empty; nothing reads it. |
 
-Note that the `eval/` scripts expect your generated sequences to stored as a CSV files at `results/sequences/<name>.csv` like the `mock_data.csv`.
+Anything imported as `protgen.models...` is picked up without reinstalling, because the package is
+installed in editable mode.
+
+The `eval/` scripts expect generated sequences as a CSV at `results/sequences/<name>.csv`, with a
+`sequence` column, like `mock_data.csv`.
+
+### Reproducing the runs
+
+```bash
+uv run python train.py --model gru  --name gru --epochs 30
+uv run python train.py --model lstm --name lstm_h256 --num-layers 2 --epochs 15
+uv run python train_classifier.py --epochs 5
+uv run python train_cfg.py --epochs 30
+uv run python sample_guided.py --method classifier --strengths 0 0.5 1 2 5
+uv run python sample_guided.py --method cfg        --strengths 0 0.5 1 2 5
+```
+
+Then fold the samples on the cluster (`bsub < hpc/eval.sh`) and build the tables and figures:
+
+```bash
+uv run python eval/tradeoff.py
+uv run python eval/compare_structures.py --sets control_real=results/eval/control_real \
+    control_shuffled=results/eval/control_shuffled gru=results/eval/gru \
+    gru_cfg_null=results/eval/gru_cfg_null gru_cfg=results/eval/gru_cfg \
+    gru_cfg_hi=results/eval/gru_cfg_hi --reference control_real \
+    --out results/eval/comparison_guidance
+```
+
+`compare_structures.py` takes at most 8 sets per figure, which is why the sets are split across
+`results/eval/comparison/` (phase 1 and classifier guidance) and
+`results/eval/comparison_guidance/` (the guided-versus-unguided comparison).
 
 ## Evaluating what you generate
 
@@ -193,8 +229,8 @@ Python entry points run anywhere, the shell scripts in `hpc/` are how you run th
 | In `hpc/` | How you run it | What it is |
 |---|---|---|
 | `setup_env.sh` | `bash hpc/setup_env.sh` | one-time setup: installs uv and the environment, downloads the ESMFold weights (~8 GB). Run it from the login node - it only downloads, so it needs the network and no GPU |
-| `train.sh` | `bsub < hpc/train.sh` | your training run. Fill in the command at the bottom |
-| `eval.sh` | `bsub < hpc/eval.sh` | scores one sample set, structures included - **point `--samples` at your own CSV** |
+| `train.sh` | `bsub < hpc/train.sh` | the GRU training run; edit the command at the bottom for another model |
+| `eval.sh` | `bsub < hpc/eval.sh` | scores every sample set in its loop, structures included. It re-folds all of them, so for a single set use `run_eval.sh` instead |
 | `run_eval.sh` | `bash hpc/run_eval.sh <csv>` | one set, in an interactive GPU session (`sxm2sh`, `voltash`, ...) instead of as a batch job |
 | `env.sh` | sourced by the others | puts uv on the PATH and uv's package cache under `$BLACKHOLE`; not run directly |
 
@@ -294,21 +330,40 @@ memory are the other `#BSUB` lines, as described above.
 data/              train.csv, val.csv, test.csv - the frozen split, `sequence,family`
 src/protgen/
   data/            ProteinDataset, the vocabulary and the family ids
-  models/          empty: your architectures
+  models/          mlp.py (ProteinMLP), rnn.py (ProteinGRU, ProteinRNN), classifier.py (FamilyHead)
+  sampling.py      the shared sampler: sample(score, ...), decode, save_samples
   metrics/         the measurements eval/ is built from
     sequences.py   reading sample CSVs, validity, identity, k-mer divergence, the summary table
     controls.py    the real and shuffled control sets
     fold.py        ESMFold (needs a GPU and the eval group)
     structures.py  secondary structure, compactness, TM-score
 eval/              the entry points, runnable anywhere: eval.py, make_controls.py,
-                   compare_structures.py, plot_structure.py. What the numbers mean is in
-                   eval/README.md
+                   compare_structures.py, plot_structure.py, tradeoff.py. What the numbers mean
+                   is in eval/README.md
 hpc/               how to run them on the cluster: the #BSUB job scripts, the setup script and the
                    shared settings. logs/ is where a job's .out/.err land
 notebooks/         introduction.ipynb - the dataset class in a few cells
-config/            empty: your Hydra config, if you use one
+                   Protein_MLP_Corrected.ipynb - the MLP capacity ablation and the GRU
+config/            empty, unused
+runs/              per-run checkpoint (model.pt), loss history (history.csv) and training log
 results/
   sequences/       sample CSVs (`sequence` column), tracked in git so that they travel to the
                    cluster with the repo. mock_data.csv ships with it
-  eval/            gitignored: the metrics, the PDB files from --fold and the figures
+  figures/         predictor_accuracy.png (phase 2), tradeoff.png (phases 2 and 3)
+  eval/            per-set eval.csv and summary.csv, the tradeoff and predictor tables, and the
+                   comparison directories. The pdb/ folders from --fold are gitignored: ~345 MB,
+                   and hpc/eval.sh regenerates them
 ```
+
+## The sample sets
+
+| name | what it is |
+|---|---|
+| `control_real` | real proteins from the test split - the upper bound |
+| `control_shuffled` | shuffled real proteins - the lower bound |
+| `mlp` | the fixed-context MLP, 4 capacity settings |
+| `gru` | the phase-1 GRU, unconditional |
+| `lstm_h256` | the 2-layer LSTM ablation |
+| `gru_cg`, `gru_cg_hi` | classifier guidance, lambda 0 to 5 and 7 to 50 |
+| `gru_cfg`, `gru_cfg_hi` | classifier-free guidance, w 0 to 5 and 10 to 20 |
+| `gru_cfg_null` | the CFG model at w = -1, i.e. unconditional - the baseline guidance is measured against |

@@ -24,8 +24,8 @@ source hpc/env.sh
 
 # Every set we report on, scored the same way. A missing CSV is skipped, not a job failure, so
 # this can be submitted before every model has been sampled.
-for name in control_real control_shuffled mlp gru gru_cg gru_cg_hi gru_cfg gru_cfg_hi \
-            gru_cfg_null; do
+for name in control_real control_shuffled mlp gru lstm_h256 gru_cg gru_cg_hi gru_cfg \
+            gru_cfg_hi gru_cfg_null; do
     csv="results/sequences/${name}.csv"
     if [ -f "$csv" ]; then
         echo "== $name"

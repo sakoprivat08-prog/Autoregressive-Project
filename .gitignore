@@ -230,8 +230,8 @@ results/eval/*/*
 !results/eval/*.csv
 !results/eval/*/summary.csv
 !results/eval/*/eval.csv
-!results/eval/comparison/settings.json
-!results/eval/comparison/comparison.png
+!results/eval/*/settings.json
+!results/eval/*/comparison.png
 
 # Job logs, but hpc/logs/ itself is kept: LSF opens a job's .out/.err before the script runs, so a
 # missing directory fails the job rather than being created by it, and it has to survive a clone.

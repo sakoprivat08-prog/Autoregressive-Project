@@ -16,7 +16,7 @@ from torch.utils.data import DataLoader
 
 from protgen.data import IGNORE_INDEX, ProteinDataset
 from protgen.models.mlp import ProteinMLP
-from protgen.models.rnn import ProteinGRU
+from protgen.models.rnn import ProteinGRU, ProteinRNN
 
 ROOT = Path(__file__).resolve().parent
 PAD, BOS, EOS = 0, 1, 2
@@ -25,8 +25,9 @@ PAD, BOS, EOS = 0, 1, 2
 def build_model(args, vocab_size):
     if args.model == "mlp":
         return ProteinMLP(vocab_size, args.embedding_dim, args.hidden_dim, args.context_size)
-    return ProteinGRU(vocab_size, args.embedding_dim, args.hidden_dim, args.num_layers,
-                      dropout=args.dropout)
+    cell = ProteinRNN if args.model == "lstm" else ProteinGRU
+    return cell(vocab_size, args.embedding_dim, args.hidden_dim, args.num_layers,
+                dropout=args.dropout)
 
 
 def run_epoch(model, loader, device, optimizer=None):
@@ -70,7 +71,7 @@ def generate(model, num_sequences, device, max_length=127, temperature=1.0):
 def main():
     parser = argparse.ArgumentParser(description=__doc__,
                                      formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--model", choices=("mlp", "gru"), required=True)
+    parser.add_argument("--model", choices=("mlp", "gru", "lstm"), required=True)
     parser.add_argument("--name", required=True, help="run name: runs/<name>/, results/sequences/<name>.csv")
     parser.add_argument("--embedding-dim", type=int, default=32)
     parser.add_argument("--hidden-dim", type=int, default=256)
