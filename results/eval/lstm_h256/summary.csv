@@ -1,2 +1,2 @@
-setting,n,frac_valid,frac_unique,nearest_identity_median
-lstm_h256,256.0,1.0,1.0,0.5531914893617021
+setting,n,frac_valid,frac_unique,nearest_identity_median,mean_plddt
+lstm_h256,256.0,1.0,1.0,0.5531914893617021,84.63185282051563
