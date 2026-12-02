@@ -3,6 +3,8 @@
     uv run python eval/tradeoff.py
 """
 
+import numpy as np
+
 import argparse
 from pathlib import Path
 
@@ -95,19 +97,24 @@ def main():
         part = table[table["method"] == label]
         if part.empty:
             continue
-        ax.plot(part["strength"], part["membership"], "o-", color="tab:blue",
+        x = np.arange(len(part))
+        blue = ax.plot(x, part["membership"], "o-", color="tab:blue",
                 label=f"P({args.family})")
         ax.set(xlabel=f"guidance strength {axis}", ylim=(0, 1.05), title=label)
+        ax.set_xticks(x)
+        ax.set_xticklabels([f"{s:g}" for s in part["strength"]])
         twin = ax.twinx()
-        twin.plot(part["strength"], part["mean_plddt"], "s--", color="tab:red", label="pLDDT")
+        red = twin.plot(x, part["mean_plddt"], "s--", color="tab:red", label="mean pLDDT")
         twin.set_ylim(0, 100)
         for value, text in ((real, "natural pLDDT"), (shuffled, "shuffled pLDDT")):
             if value is not None:
                 twin.axhline(value, ls=":", lw=1, color="tab:red", alpha=0.5)
-                twin.text(part["strength"].max(), value + 1.5, text, fontsize=7, ha="right",
+                twin.text(x.max(), value + 1.5, text, fontsize=7, ha="right",
                           color="tab:red", alpha=0.8)
         if ax is axes[-1]:
             twin.set_ylabel("mean pLDDT", color="tab:red")
+            ax.legend(blue + red, [line.get_label() for line in blue + red],
+                      loc="lower right", fontsize=8)
         else:
             twin.set_yticklabels([])
     axes[0].set_ylabel(f"fraction classified {args.family}", color="tab:blue")
